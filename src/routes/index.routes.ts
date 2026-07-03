@@ -1,37 +1,16 @@
-/**
- * Elimina la extensión de un nombre de archivo dado.
- * @param fileName - El nombre del archivo.
- * @returns El nombre del archivo sin la extensión.
- */
 import { Router } from "express";
-import { readdirSync } from "fs";
+import { router as authRouter } from "./auth.routes";
+import { router as userRouter } from "./user.routes";
+import { router as communityRouter } from "./community.routes";
+import { router as publicationRouter } from "./publication.routes";
+import { router as followRouter } from "./follow.routes";
 
-const PATH_ROUTER = `${__dirname}`;
 const router = Router();
 
-/**
- * Elimina la extensión de un nombre de archivo dado.
- * @param fileName - El nombre del archivo.
- * @returns El nombre del archivo sin la extensión.
- */
-const cleanFileName = (fileName: string) => {
-    // Elimina la extensión
-    const file = fileName.split(".").shift();
-    return file;
-};
-
-/**
- * Lee el directorio e importa módulos de rutas de forma dinámica.
- */
-readdirSync(PATH_ROUTER).filter((fileName) => {
-    const cleanName = cleanFileName(fileName);
-    if (cleanName !== "index") {
-        import(`./${cleanName}.routes`).then((moduleRouter) => {
-            console.log(`Cargando ruta: ${cleanName}.routes`);
-            router.use(`/${cleanName}`, moduleRouter.router);
-        });
-    }
-});
-
+router.use("/auth", authRouter);
+router.use("/user", userRouter);
+router.use("/community", communityRouter);
+router.use("/publication", publicationRouter);
+router.use("/follow", followRouter);
 
 export { router };

@@ -1,11 +1,8 @@
-import "dotenv/config";
 import { connect } from "mongoose";
+import { env } from "./env.config";
 
 async function dbConnect(): Promise<void> {
-
-    const DB_URI = <string> process.env.DB_URI
-
-    await connect(DB_URI)
+  await connect(env.MONGODB_URI);
 }
 
 export default dbConnect;

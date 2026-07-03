@@ -1,16 +1,18 @@
 import { sign, verify } from "jsonwebtoken";
-const JWT_SECRET = process.env.JWT_SECRET || "token.01010101";
+import { env } from "../config/env.config";
 
-const generateToken = (id: string) => {
-  const jwt = sign({ id }, JWT_SECRET, {
-    expiresIn: "2h",
-  });
-  return jwt;
+const generateToken = (id: string): string => {
+  if (!env.JWT_SECRET) {
+    throw new Error("JWT_SECRET is not configured");
+  }
+  return sign({ id }, env.JWT_SECRET, { expiresIn: "2h" });
 };
 
 const verifyToken = (jwt: string) => {
-  const isOk = verify(jwt, JWT_SECRET);
-  return isOk;
+  if (!env.JWT_SECRET) {
+    throw new Error("JWT_SECRET is not configured");
+  }
+  return verify(jwt, env.JWT_SECRET);
 };
 
 export { generateToken, verifyToken };

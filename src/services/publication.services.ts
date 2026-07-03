@@ -228,7 +228,7 @@ const getAllPublicationsPaginatedSvc = async (page: number, limit: number, commu
   try {
     const skip = (page - 1) * limit;
 
-    let query: any = {};
+    let query: Record<string, unknown> = {};
     if (communityId) {
       const idCommunity = new Types.ObjectId(communityId);
       query = { community: idCommunity };
@@ -314,9 +314,17 @@ const createPublicationSvc = async (publication: Publication) => {
 };
 
 // Actualizar una publicación existente
-const updatePublicationSvc = async (publicationId: string, updatedPublication: Publication) => {
+const updatePublicationSvc = async (publicationId: string, updatedPublication: Partial<Publication>) => {
   try {
-    const updated = await PublicationModel.findByIdAndUpdate(publicationId, updatedPublication, { new: true });
+    // Only update allowed fields — don't replace reactions/comments/author
+    const allowedFields: (keyof Publication)[] = ['content', 'images', 'video'];
+    const updateData: Record<string, unknown> = {};
+    for (const field of allowedFields) {
+      if (field in updatedPublication) {
+        updateData[field] = updatedPublication[field];
+      }
+    }
+    const updated = await PublicationModel.findByIdAndUpdate(publicationId, { $set: updateData }, { new: true });
     return updated;
   } catch (error) {
     throw new Error("Error al actualizar la publicación");

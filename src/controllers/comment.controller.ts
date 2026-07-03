@@ -1,12 +1,17 @@
-import { Request, Response } from "express";
+import { Response, NextFunction } from "express";
 import { addCommentToPublication, deleteCommentFromPublication } from "@services/comment.services";
-import { handleHttp } from "../utils/error.handle";
+import { AppError } from "../utils/AppError";
+import { RequestExt } from "@interfaces/req-ext.interface";
 
 // Agregar un comentario a una publicación
-const addCommentToPublicationController = async (req: Request, res: Response) => {
+const addCommentToPublicationController = async (req: RequestExt, res: Response, next: NextFunction) => {
   try {
     const { publicationId } = req.params;
-    const { userId, content } = req.body;
+    const { content } = req.body;
+    const userId = req.user?.id;
+    if (!userId) {
+      return res.status(401).json({ status: 'error', error: 'No autorizado' });
+    }
 
     const comment = {
       user: userId,
@@ -20,12 +25,12 @@ const addCommentToPublicationController = async (req: Request, res: Response) =>
       body: updatedPublication,
     });
   } catch (error) {
-    handleHttp(res, "ERROR_ADD_COMMENT", error);
+    next(new AppError("ERROR_ADD_COMMENT", 500));
   }
 };
 
 // Eliminar un comentario de una publicación
-const deleteCommentFromPublicationController = async (req: Request, res: Response) => {
+const deleteCommentFromPublicationController = async (req: RequestExt, res: Response, next: NextFunction) => {
   try {
     const { publicationId, commentId } = req.params;
     const updatedPublication = await deleteCommentFromPublication(publicationId, commentId);
@@ -34,7 +39,7 @@ const deleteCommentFromPublicationController = async (req: Request, res: Respons
       body: updatedPublication,
     });
   } catch (error) {
-    handleHttp(res, "ERROR_DELETE_COMMENT", error);
+    next(new AppError("ERROR_DELETE_COMMENT", 500));
   }
 };
 

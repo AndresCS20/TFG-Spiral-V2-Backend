@@ -1,22 +1,22 @@
 import { insertCommunitySvc, getCommunitiesSvc, getCommunitySvc, updateCommunitySvc, deleteCommunitySvc, removeUserFromCommunitySvc, addUserToCommunitySvc, checkUserIsOwnerSvc, getCommunityMembersSvc, checkUserIsMemberSvc } from "@services/community.services";
-import { handleHttp } from "@utils/error.handle";
-import { Request, Response } from "express";
+import { AppError } from "../utils/AppError";
+import { Response, NextFunction } from "express";
+import { RequestExt } from "@interfaces/req-ext.interface";
 
 
-const getAllCommunities = async (req: Request, res: Response) => {
-
+const getAllCommunities = async (req: RequestExt, res: Response, next: NextFunction) => {
     try {
         const communities = await getCommunitiesSvc();
         return res.status(200).json({
             status: 'success',
             body: communities,
           });
-        // res.status(200).send(communities);
     } catch (e) {
-        handleHttp(res, "ERROR_GET_COMMUNITIES", e);
+        next(new AppError("ERROR_GET_COMMUNITIES", 500));
     }
 }
-const getOneCommunity = async (req: Request, res: Response) => {
+
+const getOneCommunity = async (req: RequestExt, res: Response, next: NextFunction) => {
     try {
         const { shortname } = req.params;
         const community = await getCommunitySvc(shortname);
@@ -31,12 +31,11 @@ const getOneCommunity = async (req: Request, res: Response) => {
             body: community,
           });
     } catch (e) {
-        handleHttp(res, "ERROR_GET_COMMUNITY", e);
+        next(new AppError("ERROR_GET_COMMUNITY", 500));
     }
 }
 
-const getCommunityMembers = async (req: Request, res: Response) => {
-
+const getCommunityMembers = async (req: RequestExt, res: Response, next: NextFunction) => {
     try {
         const { shortname } = req.params;
         const community = await getCommunityMembersSvc(shortname);
@@ -51,13 +50,17 @@ const getCommunityMembers = async (req: Request, res: Response) => {
             body: community.members,
           });
     } catch (e) {
-        handleHttp(res, "ERROR_GET_COMMUNITY_MEMBERS", e);
+        next(new AppError("ERROR_GET_COMMUNITY_MEMBERS", 500));
     }
-
 }
-const createCommunity = async (req: Request, res: Response) => {
+
+const createCommunity = async (req: RequestExt, res: Response, next: NextFunction) => {
     try {
-        const community = req.body;
+        const userId = req.user?.id;
+        if (!userId) {
+            return res.status(401).json({ status: 'error', error: 'No autorizado' });
+        }
+        const community = { ...req.body, owner: userId };
         console.log(community);
         const response = await insertCommunitySvc(community);
         return res.status(200).json({
@@ -65,14 +68,17 @@ const createCommunity = async (req: Request, res: Response) => {
             body: response,
           });
     } catch (e) {
-        handleHttp(res, "ERROR_CREATE_COMMUNITY", e);
+        next(new AppError("ERROR_CREATE_COMMUNITY", 500));
     }
 }
 
-const isUserMemberOfCommunity = async (req: Request, res: Response) => {
+const isUserMemberOfCommunity = async (req: RequestExt, res: Response, next: NextFunction) => {
     try {
         const { shortname } = req.params;
-        const { userId } = req.body;
+        const userId = req.user?.id;
+        if (!userId) {
+            return res.status(401).json({ status: 'error', error: 'No autorizado' });
+        }
 
         const response = await checkUserIsMemberSvc(shortname, userId);
         switch (response) {
@@ -94,15 +100,17 @@ const isUserMemberOfCommunity = async (req: Request, res: Response) => {
                   });
         }
     } catch (e) {
-        handleHttp(res, "ERROR_MEMBER_COMMUNITY",e);
+        next(new AppError("ERROR_MEMBER_COMMUNITY", 500));
     }
 }
 
-const isUserOwnerOfCommunity = async (req: Request, res: Response) => {
-
+const isUserOwnerOfCommunity = async (req: RequestExt, res: Response, next: NextFunction) => {
     try {
         const { shortname } = req.params;
-        const { userId } = req.body;
+        const userId = req.user?.id;
+        if (!userId) {
+            return res.status(401).json({ status: 'error', error: 'No autorizado' });
+        }
 
         const response = await checkUserIsOwnerSvc(shortname, userId);
 
@@ -123,19 +131,19 @@ const isUserOwnerOfCommunity = async (req: Request, res: Response) => {
                     status: 'success',
                     body: 'Eres el propietario de la comunidad',
                   });
-            break;
         }
-
     } catch (e) {
-        handleHttp(res, "ERROR_OWNER_COMMUNITY",e);
+        next(new AppError("ERROR_OWNER_COMMUNITY", 500));
     }
-
 }
 
-const joinCommunity = async (req: Request, res: Response) => {  
+const joinCommunity = async (req: RequestExt, res: Response, next: NextFunction) => {  
     try {
         const { shortname } = req.params;
-        const { userId } = req.body;
+        const userId = req.user?.id;
+        if (!userId) {
+            return res.status(401).json({ status: 'error', error: 'No autorizado' });
+        }
         const response = await addUserToCommunitySvc(shortname, userId);
 
         switch (response) {
@@ -143,7 +151,7 @@ const joinCommunity = async (req: Request, res: Response) => {
                 return res.status(404).json({
                     status: 'error',
                     error: 'Comunidad no encontrada',
-                  });            break;
+                  });
             case false:
                 return res.status(404).json({
                     status: 'error',
@@ -160,18 +168,19 @@ const joinCommunity = async (req: Request, res: Response) => {
                     status: 'success',
                     body: response,
                   });
-            break;
         }
-
     } catch (e) {
-        handleHttp(res, "ERROR_JOIN_COMMUNITY",e);
+        next(new AppError("ERROR_JOIN_COMMUNITY", 500));
     }
 }
 
-const leaveCommunity = async (req: Request, res: Response) => { 
+const leaveCommunity = async (req: RequestExt, res: Response, next: NextFunction) => { 
     try {
         const { shortname } = req.params;
-        const { userId } = req.body;
+        const userId = req.user?.id;
+        if (!userId) {
+            return res.status(401).json({ status: 'error', error: 'No autorizado' });
+        }
         const response = await removeUserFromCommunitySvc(shortname, userId);
 
         switch (response) {
@@ -196,13 +205,12 @@ const leaveCommunity = async (req: Request, res: Response) => {
                     body: response,
                   });
         }
-
     } catch (e) {
-        handleHttp(res, "ERROR_LEAVE_COMMUNITY",e);
+        next(new AppError("ERROR_LEAVE_COMMUNITY", 500));
     }
 }
 
-const updateCommunity = async (req: Request, res: Response) => {
+const updateCommunity = async (req: RequestExt, res: Response, next: NextFunction) => {
     try {
         const { shortname } = req.params;
         const data = req.body;
@@ -218,12 +226,11 @@ const updateCommunity = async (req: Request, res: Response) => {
             body: response,
           });
     } catch (e) {
-        handleHttp(res, "ERROR_UPDATE_COMMUNITY",e);
+        next(new AppError("ERROR_UPDATE_COMMUNITY", 500));
     }
 }
 
-const deleteCommunity = async (req: Request, res: Response) => { //TODO: Eliminar la comunidad de la lista de comunidades del usuario
-
+const deleteCommunity = async (req: RequestExt, res: Response, next: NextFunction) => {
     try {
         const { shortname } = req.params;
         const response = await deleteCommunitySvc(shortname);
@@ -232,16 +239,14 @@ const deleteCommunity = async (req: Request, res: Response) => { //TODO: Elimina
                 status: 'error',
                 message: 'Comunidad no encontrada',
               });
-            return;
         }
         return res.status(200).json({
             status: 'success',
             body: response,
           });
     } catch (e) {
-        handleHttp(res, "ERROR_DELETE_COMMUNITY",e);
+        next(new AppError("ERROR_DELETE_COMMUNITY", 500));
     }
-
 }
 
 
@@ -256,5 +261,4 @@ export {
     leaveCommunity,
     updateCommunity,
     deleteCommunity
-
 }

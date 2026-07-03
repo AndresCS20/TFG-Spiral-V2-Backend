@@ -19,7 +19,10 @@ const registerNewUser = async ({ email, password, username, fullname,birth_date 
     banner_picture,
     birth_date
   });
-  return registerNewUser;
+  // Return user without password hash
+  const plainUser = typeof registerNewUser.toObject === 'function' ? registerNewUser.toObject() : registerNewUser;
+  const { password: _password, ...userWithoutPassword } = plainUser;
+  return userWithoutPassword;
 };
 
 const loginUser = async ({ username, password }: Auth) => {
@@ -32,9 +35,11 @@ const loginUser = async ({ username, password }: Auth) => {
   if (!isCorrect) return "PASSWORD_INCORRECT";
 
   const token = generateToken(checkIs.username);
+  const userPlain = typeof checkIs.toObject === 'function' ? checkIs.toObject() : checkIs;
+  const { password: _pw, ...userWithoutPassword } = userPlain;
   const data = {
     token,
-    user: checkIs,
+    user: userWithoutPassword,
   };
   return data;
 };

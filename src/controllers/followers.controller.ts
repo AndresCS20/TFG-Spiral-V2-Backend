@@ -1,11 +1,15 @@
-import { handleHttp } from "@utils/error.handle";
-import { Request, Response } from "express";
+import { AppError } from "../utils/AppError";
+import { Response, NextFunction } from "express";
 import { insertFollowSvc, deleteFollowSvc, isFollowingUserSvc } from "@services/follows.services";
+import { RequestExt } from "@interfaces/req-ext.interface";
 
-const followUser = async ({ body }: Request, res: Response) => {
+const followUser = async (req: RequestExt, res: Response, next: NextFunction) => {
     try {
-      const userId = body.userId;
-      const followId = body.followId;
+      const userId = req.user?.id;
+      if (!userId) {
+        return res.status(401).json({ status: 'error', error: 'No autorizado' });
+      }
+      const followId = req.body.followId;
   
       // Verificar si los usuarios ya se están siguiendo
       const isFollowing: boolean = await isFollowingUserSvc(userId, followId);
@@ -23,13 +27,17 @@ const followUser = async ({ body }: Request, res: Response) => {
         body: responseItem,
       });
     } catch (e) {
-      handleHttp(res, "ERROR_POST_USER", e);
+      next(new AppError("ERROR_POST_USER", 500));
     }
   }
 
-  const unFollowUser = async (req: Request, res: Response) => {
+  const unFollowUser = async (req: RequestExt, res: Response, next: NextFunction) => {
     try {
-        const { userId, followId } = req.body;
+        const { followId } = req.body;
+        const userId = req.user?.id;
+        if (!userId) {
+            return res.status(401).json({ status: 'error', error: 'No autorizado' });
+        }
 
         const response = await deleteFollowSvc(userId, followId);
 
@@ -46,13 +54,17 @@ const followUser = async ({ body }: Request, res: Response) => {
             body: response
         });
     } catch (e) {
-        handleHttp(res, "ERROR_DELETE_FOLLOW", e);
+        next(new AppError("ERROR_DELETE_FOLLOW", 500));
     }
 }
 
-const isFollowing = async (req: Request, res: Response) => {
+const isFollowing = async (req: RequestExt, res: Response, next: NextFunction) => {
     try {
-        const { userId, followId } = req.body;
+        const { followId } = req.body;
+        const userId = req.user?.id;
+        if (!userId) {
+            return res.status(401).json({ status: 'error', error: 'No autorizado' });
+        }
 
         const response = await isFollowingUserSvc(userId, followId);
 
@@ -71,8 +83,8 @@ const isFollowing = async (req: Request, res: Response) => {
             body: response
         });
     } catch (e) {
-        handleHttp(res, "ERROR_CHECK_FOLLOW", e);
+        next(new AppError("ERROR_CHECK_FOLLOW", 500));
     }
 }
   
-export { followUser, unFollowUser, isFollowing}
+export { followUser, unFollowUser, isFollowing };

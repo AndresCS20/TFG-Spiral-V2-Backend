@@ -1,4 +1,5 @@
-import { Request, Response } from "express";
+import { Request, Response, NextFunction } from "express";
+import { RequestExt } from "@interfaces/req-ext.interface";
 import {
   getFollowingPublicationsSvc,
   getAllPublicationsSvc,
@@ -11,16 +12,16 @@ import {
   getUserCommunitiesPublicationsSvc,
   getFollowingPublicationsPaginatedSvc,
   getAllPublicationsPaginatedSvc,
-} from "@services/publication.services"
-import { handleHttp } from "../utils/error.handle";
+} from "@services/publication.services";
+import { AppError } from "../utils/AppError";
 import { Publication } from "@interfaces/publication.interface";
 import { getCommunitySvc } from "@services/community.services";
 
 
-const getUserCommunitiesPublications = async (req: Request, res: Response) => {
+const getUserCommunitiesPublications = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const { username } = req.params;
-    const { page = '1', limit = '10' } = req.query; // Valores predeterminados para la paginación
+    const { page = '1', limit = '10' } = req.query;
 
     const currentPage = parseInt(String(page), 10);
     const pageSize = parseInt(String(limit), 10);
@@ -43,12 +44,11 @@ const getUserCommunitiesPublications = async (req: Request, res: Response) => {
       pagination: paginationInfo
     }); 
   } catch (error) {
-    handleHttp(res, "ERROR_GET_USER_COMMUNITIES_PUBLICATIONS", error);
+    next(new AppError("ERROR_GET_USER_COMMUNITIES_PUBLICATIONS", 500));
   }
-
 }
 
-const getNonFollowingPublicationsController = async (req: Request, res: Response) => {
+const getNonFollowingPublicationsController = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const { username } = req.params;
     const { page = 1, limit = 10 } = req.query;
@@ -75,34 +75,20 @@ const getNonFollowingPublicationsController = async (req: Request, res: Response
       nextPage: currentPage < totalPages ? currentPage + 1 : null
     };
 
-  return res.status(200).json({
+    return res.status(200).json({
       status: 'success',
       body: nonFollowingPublications,
       pagination: paginationInfo
     });
   } catch (error) {
-    handleHttp(res, "ERROR_GET_NON_FOLLOWING_PUBLICATIONS", error);
+    next(new AppError("ERROR_GET_NON_FOLLOWING_PUBLICATIONS", 500));
   }
 };
 
-// const getNonFollowingPublicationsController = async (req: Request, res: Response) => {
-//   try {
-//     const { username } = req.params;
-//     const nonFollowingPublications = await getNonFollowingPublicationsSvc(username);
-    
-//     return res.status(200).json({
-//       status: 'success',
-//       body: nonFollowingPublications,
-//     }); 
-//   } catch (error) {
-//     handleHttp(res, "ERROR_GET_NON_FOLLOWING_PUBLICATIONS", error);
-//   }
-// }
-
-const getFollowingPublicationsControllerPaginated = async (req: Request, res: Response) => {
+const getFollowingPublicationsControllerPaginated = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const { username } = req.params;
-    const { page = '1', limit = '10' } = req.query; // Valores predeterminados para la paginación
+    const { page = '1', limit = '10' } = req.query;
 
     const currentPage = parseInt(String(page), 10);
     const pageSize = parseInt(String(limit), 10);
@@ -125,13 +111,13 @@ const getFollowingPublicationsControllerPaginated = async (req: Request, res: Re
       pagination: paginationInfo
     });
   } catch (error) {
-    handleHttp(res, "ERROR_GET_FOLLOWING_PUBLICATIONS", error);
+    next(new AppError("ERROR_GET_FOLLOWING_PUBLICATIONS", 500));
   }
 };
 
 // Obtener todas las publicaciones de los usuarios seguidos
 // * Controlador sin paginacion
-const getFollowingPublicationsController = async (req: Request, res: Response) => {
+const getFollowingPublicationsController = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const { username } = req.params;
     const followingPublications = await getFollowingPublicationsSvc(username);
@@ -140,11 +126,11 @@ const getFollowingPublicationsController = async (req: Request, res: Response) =
       body: followingPublications,
     }); 
   } catch (error) {
-    handleHttp(res, "ERROR_GET_FOLLOWING_PUBLICATIONS", error);
+    next(new AppError("ERROR_GET_FOLLOWING_PUBLICATIONS", 500));
   }
 };
 
-const getAllPublicationsPaginatedController = async (req: Request, res: Response) => {
+const getAllPublicationsPaginatedController = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const { communityShortname } = req.params;
     const { page = 1, limit = 10 } = req.query;
@@ -183,13 +169,13 @@ const getAllPublicationsPaginatedController = async (req: Request, res: Response
       pagination: paginationInfo
     });   
   } catch (error) {
-    handleHttp(res, "ERROR_GET_ALL_PUBLICATIONS", error);
+    next(new AppError("ERROR_GET_ALL_PUBLICATIONS", 500));
   }
 };
 
 
 // Obtener todas las publicaciones
-const getAllPublicationsController = async (req: Request, res: Response) => {
+const getAllPublicationsController = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const { communityShortname } = req.params;
     
@@ -212,14 +198,14 @@ const getAllPublicationsController = async (req: Request, res: Response) => {
       body: allPublications,
     });   
   } catch (error) {
-    handleHttp(res, "ERROR_GET_ALL_PUBLICATIONS", error);
+    next(new AppError("ERROR_GET_ALL_PUBLICATIONS", 500));
   }
 };
 
-const getPublicationsOfUser = async (req: Request, res: Response) => {
+const getPublicationsOfUser = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const { username } = req.params;
-    const { page = '1', limit = '10' } = req.query; // Valores predeterminados para la paginación
+    const { page = '1', limit = '10' } = req.query;
 
     const currentPage = parseInt(String(page), 10);
     const pageSize = parseInt(String(limit), 10);
@@ -240,13 +226,13 @@ const getPublicationsOfUser = async (req: Request, res: Response) => {
       pagination: paginationInfo
     }); 
   } catch (error) {
-    handleHttp(res, "ERROR_GET_USER_PUBLICATIONS", error);
+    next(new AppError("ERROR_GET_USER_PUBLICATIONS", 500));
   }
 }
 
 
 // Obtener una publicación por su ID
-const getOnePublicationController = async (req: Request, res: Response) => {
+const getOnePublicationController = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const { publicationId } = req.params;
     const publication = await getOnePublicationSvc(publicationId);
@@ -261,29 +247,33 @@ const getOnePublicationController = async (req: Request, res: Response) => {
       body: publication,
     }); 
   } catch (error) {
-    handleHttp(res, "ERROR_GET_ONE_PUBLICATION", error);
+    next(new AppError("ERROR_GET_ONE_PUBLICATION", 500));
   }
 };
 
 // Crear una nueva publicación
-const createPublicationController = async (req: Request, res: Response) => {
+const createPublicationController = async (req: RequestExt, res: Response, next: NextFunction) => {
   try {
-    const publication : Publication = req.body;
+    const userId = req.user?.id;
+    if (!userId) {
+      return res.status(401).json({ status: 'error', error: 'No autorizado' });
+    }
+    const publication : Publication = { ...req.body, author: userId };
     const newPublication = await createPublicationSvc(publication);
     return res.status(201).json({
       status: 'success',
       body: newPublication,
     }); 
   } catch (error) {
-    handleHttp(res, "ERROR_CREATE_PUBLICATION", error);
+    next(new AppError("ERROR_CREATE_PUBLICATION", 500));
   }
 };
 
 // Actualizar una publicación existente
-const updatePublicationController = async (req: Request, res: Response) => {
+const updatePublicationController = async (req: RequestExt, res: Response, next: NextFunction) => {
   try {
     const { publicationId } = req.params;
-    const updatedPublication : Publication= req.body;
+    const updatedPublication : Publication = req.body;
     const updated = await updatePublicationSvc(publicationId, updatedPublication);
     if (!updated) {
       return res.status(404).json({
@@ -296,12 +286,12 @@ const updatePublicationController = async (req: Request, res: Response) => {
       body: updated,
     }); 
   } catch (error) {
-    handleHttp(res, "ERROR_UPDATE_PUBLICATION", error);
+    next(new AppError("ERROR_UPDATE_PUBLICATION", 500));
   }
 };
 
 // Eliminar una publicación por su ID
-const deletePublicationController = async (req: Request, res: Response) => {
+const deletePublicationController = async (req: RequestExt, res: Response, next: NextFunction) => {
   try {
     const { publicationId } = req.params;
     const deletedPublication = await deletePublicationSvc(publicationId);
@@ -316,7 +306,7 @@ const deletePublicationController = async (req: Request, res: Response) => {
       body: deletedPublication,
     }); 
   } catch (error) {
-    handleHttp(res, "ERROR_DELETE_PUBLICATION", error);
+    next(new AppError("ERROR_DELETE_PUBLICATION", 500));
   }
 };
 

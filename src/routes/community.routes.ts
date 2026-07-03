@@ -1,14 +1,20 @@
 import { createCommunity, deleteCommunity, getAllCommunities, getCommunityMembers, getOneCommunity, isUserMemberOfCommunity, isUserOwnerOfCommunity, joinCommunity, leaveCommunity, updateCommunity } from "@controllers/community.controller";
+import { checkJwt } from "../middleware/auth.middleware";
+import { validate } from "../middleware/validate.middleware";
+import { createCommunitySchema, updateCommunitySchema } from "../schemas/community.schema";
 import { Router } from "express";
 
 const router = Router();
+
+// All community endpoints require authentication
+router.use(checkJwt);
 
 router
 .get('/', getAllCommunities) 
 .get('/:shortname', getOneCommunity) 
 .get('/:shortname/members', getCommunityMembers) // Obtener los miembros de una comunidad específica
-.post('/', createCommunity) 
-.patch('/:shortname', updateCommunity) 
+.post('/', validate(createCommunitySchema), createCommunity) 
+.patch('/:shortname', validate(updateCommunitySchema), updateCommunity) 
 .delete("/:shortname", deleteCommunity) 
 // .get('/user/:username', getUserCommunities) // Obtener las comunidades de un usuario específico
 .post('/user/:shortname/ismember', isUserMemberOfCommunity) 
