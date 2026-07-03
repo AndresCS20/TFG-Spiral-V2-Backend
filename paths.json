@@ -1,0 +1,8 @@
+{
+  "@config/*": ["config/*"],
+  "@controllers/*": ["controllers/*"],
+  "@interfaces/*": ["interfaces/*"],
+  "@models/*": ["models/*"],
+  "@services/*": ["services/*"],
+  "@utils/*": ["utils/*"]
+}
