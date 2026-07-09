@@ -11,8 +11,9 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 
 const corsOptions = {
-    origin: "http://localhost:4200",
-    credentials: true
+    origin: process.env.FRONTEND_URL || "http://spiral.test", 
+    credentials: true,
+    optionsSuccessStatus: 200
 }
 
 /**
