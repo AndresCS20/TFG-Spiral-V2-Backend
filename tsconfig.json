@@ -19,37 +19,6 @@
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true
   },
-  "include": ["src/**/*.ts", "src/routes/item.routests"],
-  "exclude": ["node_modules"]
-}
-
-{
-  "compilerOptions": {
-    "target": "ES2022",
-    "module": "commonjs",
-
-    "rootDir": "./src",
-    "outDir": "./dist",
-
-    "moduleResolution": "node",
-
-    "baseUrl": ".",
-
-    "paths": {
-      "@config/*": ["src/config/*"],
-      "@controllers/*": ["src/controllers/*"],
-      "@interfaces/*": ["src/interfaces/*"],
-      "@models/*": ["src/models/*"],
-      "@services/*": ["src/services/*"],
-      "@utils/*": ["src/utils/*"]
-    },
-
-    "esModuleInterop": true,
-    "strict": true,
-    "skipLibCheck": true,
-    "forceConsistentCasingInFileNames": true
-  },
-
   "include": [
     "src/**/*.ts"
   ],
@@ -59,6 +28,7 @@
     "dist"
   ]
 }
+
 
 // {
 //   "compilerOptions": {
