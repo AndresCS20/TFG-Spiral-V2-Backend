@@ -4,8 +4,7 @@ import cors from 'cors';
 import { router } from './routes/index.routes';
 import dbConnect from "./config/mongo";
 import { Error } from "mongoose";
-
-const morgan = require('morgan');
+import morgan from "morgan";
 const app = express();
 
 const PORT = process.env.PORT || 3000;
@@ -50,10 +49,4 @@ app.use("/api",router)
  */
 app.listen(PORT,()=>{
     console.log(`Server is running on port ${PORT}`);
-})
-
-
-// function session(arg0: { secret: string; resave: boolean; saveUninitialized: boolean; cookie: { secure: boolean; }; }): any {
-//     throw new Error("Function not implemented.");
-// }
-  
+}) 
